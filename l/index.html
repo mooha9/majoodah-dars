@@ -103,6 +103,7 @@ main{background:radial-gradient(120px 46px at 12% 14%,#fff 60%,transparent 62%),
 .kick{color:#fff!important;background:#ff7a2f!important;font-family:var(--f-d);padding:3px 16px!important;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .k1 .kick{background:#7b4dff!important}.k2 .kick{background:#14a06f!important}.k3 .kick{background:#ff4f8b!important}.k4 .kick{background:#2f8cff!important}
 .scr ul.b li::marker{color:#ff7a2f;font-size:1.2em}
+ul.b li.sub{margin-inline-start:1.4em;list-style-type:circle;font-size:1.05em}ul.b li.sub::marker{font-size:1em}
 .scr .ex{background:#fff4d6;border:2px dashed #ffc94a}.ex b{color:#c26a00}
 .formula{background:#eef6ff;border:2px solid #9ccaff;color:#1d3d73;border-radius:14px}
 .margin{color:#e0571b}
@@ -265,6 +266,15 @@ body.fsxon{overflow:hidden}body.fsxon main{perspective:none!important;overflow:v
 .cmp .cc h4{margin:0 0 6px;text-align:center;color:#fff;background:linear-gradient(90deg,#ff5a3c,#ff8a3d);border-radius:99px;padding:4px 10px;font-family:var(--f-d)}
 .cmp .cc.c1{border-color:#c9d6ff}.cmp .cc.c1 h4{background:linear-gradient(90deg,#3d6df2,#7b4dff)}
 .cmp ol{margin:0;padding-inline-start:1.2em;font-size:.92em;line-height:1.55}.cmp li{margin:.3em 0}
+.ctbl{width:100%;border-collapse:separate;border-spacing:0;margin-top:12px;background:#fff;border:2px solid #ffd0b0;border-radius:14px;overflow:hidden;font-size:.92em;line-height:1.55}
+.ctbl th,.ctbl td{padding:8px 10px;border-bottom:1.5px solid #ffe3cf;border-inline-start:1.5px solid #ffe3cf;vertical-align:top;text-align:start}
+.ctbl tr:last-child>*{border-bottom:0}.ctbl tr>*:first-child{border-inline-start:0}
+.ctbl thead th{color:#fff;text-align:center;font-family:var(--f-d);background:linear-gradient(90deg,#ff5a3c,#ff8a3d)}
+.ctbl thead th.c1{background:linear-gradient(90deg,#3d6df2,#7b4dff)}.ctbl thead th.c2{background:linear-gradient(90deg,#11a37f,#32c48d)}
+.ctbl thead th.corner{background:#fff6ec}
+.ctbl tbody th{background:#fff6ec;color:#b0651c;font-family:var(--f-d);width:5.5em;vertical-align:middle;text-align:center}
+@media(max-width:600px){.ctbl{font-size:.85em}.ctbl th,.ctbl td{padding:6px 7px}}
+.ctbl ol{margin:0;padding-inline-start:1.3em;list-style:arabic-indic}.ctbl li{margin:.2em 0}
 @media(max-width:600px){.cmp{grid-template-columns:1fr}}
 
 @media(min-width:900px){
@@ -422,6 +432,7 @@ function vocab(){var d=div('<span class="kick">مفردات الدرس</span><h2
  $$(".vc",d).forEach(function(c){function t(){var s=$("span",c);s.hidden=!s.hidden}c.addEventListener("click",t);c.addEventListener("keydown",function(e){if(e.key==="Enter")t()})});return d}
 function slide(s,i){var d=slide0(s,i),sc=scenesFor(i);if(s.formula)d.insertAdjacentHTML("beforeend",'<div class="formula">'+esc(s.formula)+'</div>');if(s.margin_note)d.insertAdjacentHTML("beforeend",'<div class="margin">'+esc(s.margin_note)+'</div>');
  if(s.compare&&s.compare.length){var cw=div('<div class="cmp">'+s.compare.map(function(c,ci){return '<div class="cc c'+ci+'"><h4>'+esc(c.title)+'</h4><ol>'+(c.items||[]).map(function(t){return "<li>"+esc(t)+"</li>"}).join("")+'</ol></div>'}).join("")+'</div>');if(!sc.length)cw.classList.add("side");d.appendChild(cw)}
+ if(s.table&&s.table.cols&&s.table.rows){var T=s.table,tb=div('<table class="ctbl"><thead><tr><th class="corner"></th>'+T.cols.map(function(c,ci){return '<th class="c'+ci+'">'+esc(c)+'</th>'}).join("")+'</tr></thead><tbody>'+T.rows.map(function(r){return '<tr><th>'+esc(r.label)+'</th>'+(r.cells||[]).map(function(c){c=[].concat(c);return '<td>'+(c.length>1?'<ol>'+c.map(function(t){return "<li>"+esc(t)+"</li>"}).join("")+'</ol>':esc(c[0]||""))+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table>');if(!sc.length&&!figsFor(i).length)tb.classList.add("side");d.appendChild(tb)}
  (s.think||[]).forEach(function(t){var tw=div('<div class="think"><span class="tg">'+esc(t.tag||"فكّر")+'</span><h4>'+esc(t.q)+'</h4><div class="flap"><div class="ans">'+esc(t.a)+'</div><div class="cov" role="button" tabindex="0">👀 اكشف الإجابة</div></div></div>');tw.classList.add("thw");var fl=tw.querySelector(".flap");tw.querySelector(".cov").addEventListener("click",function(){fl.classList.add("open");SFX.play("pop")});d.appendChild(tw)});
  var pr=s.predict;sc.forEach(function(x){var b=sceneBox(x);b.classList.add("side","s3w");d.appendChild(b)});var fs=figsFor(i);if(fs.length){var row=div('<div class="figrow side"></div>').firstChild;fs.forEach(function(f){row.appendChild(figBox(f))});d.appendChild(row)}if(!sc.length&&!(s.compare&&s.compare.length))$$(".ex,.formula,.margin",d).forEach(function(n){n.classList.add("side")});if(pr&&pr.question&&pr.options&&pr.options.length){var pw=predict(pr,i);pw.classList.add("side");d.appendChild(pw)}return d}
 function predict(pr,i){var w=div('<div class="pred"><small>توقّع قبل أن تجرّب</small><h3>'+esc(pr.question)+'</h3>'+pr.options.map(function(o,k){return '<label><input type="radio" name="pr'+i+'" value="'+k+'"> '+esc(o)+'</label>'}).join("")+'<div class="flap"><div class="ans"><b>'+(pr.answer_index>=0&&pr.options[pr.answer_index]!=null?"الإجابة: "+esc(pr.options[pr.answer_index]):"")+'</b><div>'+esc(pr.reveal||"")+'</div></div><div class="cov" role="button" tabindex="0">✋ ارفع الورقة لترى الإجابة</div></div></div>');
@@ -429,7 +440,7 @@ function predict(pr,i){var w=div('<div class="pred"><small>توقّع قبل أ�
   if(ch&&!was&&pr.answer_index>=0){var ok=+ch.value===pr.answer_index,lb=ch.closest("label");if(lb)lb.classList.add(ok?"pok":"pno");try{ok?celebrate():oops()}catch(e){}}}
  $$("input",w).forEach(function(r){r.addEventListener("change",function(){if(!f.classList.contains("open"))return;$$("label",w).forEach(function(x){x.classList.remove("pok","pno")});var ok=+r.value===pr.answer_index;r.closest("label").classList.add(ok?"pok":"pno");try{ok?celebrate():oops()}catch(e){}})});
  c.addEventListener("click",open);c.addEventListener("keydown",function(e){if(e.key==="Enter")open()});return w}
-function slide0(s,i){return div('<span class="kick">الشرح · '+AN(i+1)+'/'+AN(L.slides.length)+'</span><h2>'+esc(s.title)+'</h2><ul class="b">'+(s.bullets||[]).map(function(b){return "<li>"+esc(b)+"</li>"}).join("")+'</ul>'+(s.example?'<div class="ex"><b>مثال: </b>'+esc(s.example)+'</div>':'')+(TEACH&&s.teacher_note?'<div class="tn">💡 للمعلم: '+esc(s.teacher_note)+'</div>':''))}
+function slide0(s,i){return div('<span class="kick">الشرح · '+AN(i+1)+'/'+AN(L.slides.length)+'</span><h2>'+esc(s.title)+'</h2><ul class="b">'+(s.bullets||[]).map(function(b){return /^• /.test(b)?'<li class="sub">'+esc(b.slice(2))+"</li>":"<li>"+esc(b)+"</li>"}).join("")+'</ul>'+(s.example?'<div class="ex"><b>مثال: </b>'+esc(s.example)+'</div>':'')+(TEACH&&s.teacher_note?'<div class="tn">💡 للمعلم: '+esc(s.teacher_note)+'</div>':''))}
 function figsFor(i){var n=(L.slides||[]).length;return (L.figures||[]).filter(function(f){return f&&f.src&&Math.max(0,Math.min(n-1,f.slide_index|0))===i})}
 function figBox(f){var u=/^(https?:|\.\.?\/)/.test(f.src)?f.src:API.replace(/\/api\/dars$/,"")+"/api/dars/"+f.src;var w=div('<figure class="fig"><img alt="'+esc(f.caption)+'" loading="lazy" src="'+esc(u)+'"><figcaption>🔍 '+esc(f.caption)+'</figcaption></figure>').firstChild;
  w.addEventListener("click",function(){var o=document.createElement("div");o.className="lbx";o.innerHTML='<img src="'+esc(u)+'" alt=""><p>'+esc(f.caption)+'</p>';o.addEventListener("click",function(){o.remove()});document.body.appendChild(o);SFX.play("pop")});return w}

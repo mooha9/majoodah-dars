@@ -1094,7 +1094,8 @@ function tsunami(o={}){const g=new THREE.Group();put(g,o.parent);
   if(lead&&S.on){const x=lead.arr?Math.min(S.F,X1-.4):crest,i=clamp(Math.round((x-X0)/L*(NX-1)),0,NX-1);lbW.position.set(x,Math.max(wy[i],fl[i])+.38,D/2);
    const dm=lead.arr?0:realD(crest),kmh=lead.arr?Math.sqrt(9.81*Math.max(.5,cAmp))*3.6:Math.sqrt(9.81*dm)*3.6,Hm=S.H0*(lead.arr?Math.pow(4000/10,.25):Math.pow(4000/Math.max(10,dm),.25));S.maxH=Math.max(S.maxH,Hm);
    hD.textContent=lead.arr?"اليابسة":fmt(dm,0)+" م";hS.textContent=fmt(kmh,0)+" كم/س";hH.textContent=fmt(Hm,Hm<1?1:0)+" م"}});
- view(.4,2.3,10.4,.2,-1,0);C.autoRotate=false;C.minDistance=3;C.maxDistance=22;reset();
+ view(.4,2.3,10.4,.2,-1.5,0);C.autoRotate=false;C.minDistance=3;C.maxDistance=30;reset();
+ {const dir=V(.2,3.6,11.9).normalize();let la=0;onFrame(()=>{if(SW.user||FOC.k<1||camera.aspect===la)return;la=camera.aspect;const dist=Math.max(10.6,6.7/(Math.tan(camera.fov*D2R/2)*camera.aspect));camera.position.copy(C.target).add(dir.clone().multiplyScalar(dist))})}
  return {group:g,start,reset,slow(on){S.slow=on?.45:1},points:{focus:[XE,FY,FZ],epicenter:[XE,yF(XE),D/2],shore:[XS,0,D/2]}}}
 // @@end tsunami
 

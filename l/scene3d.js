@@ -1015,7 +1015,7 @@ function tsunami(o={}){const g=new THREE.Group();put(g,o.parent);
  const hud=document.createElement("div");hud.style.cssText="position:absolute;top:8px;right:8px;left:8px;display:flex;flex-wrap:wrap;gap:6px;direction:rtl;pointer-events:none;font-size:12.5px;font-weight:800";
  const chip=(t,c)=>{const e=document.createElement("div");e.style.cssText="background:rgba(255,255,255,.92);border-radius:10px;padding:3px 10px;box-shadow:0 2px 8px rgba(0,0,0,.15);color:"+c;e.innerHTML=t+' <b style="color:#14324d">—</b>';hud.appendChild(e);return e.querySelector("b")};
  const hD=chip("العمق:","#0a6d73"),hS=chip("سرعة الموجة:","#c2410c"),hH=chip("ارتفاع الموجة:","#5b34c9");document.body.appendChild(hud);
- const fmt=(v,d)=>AN(v.toFixed(d)).replace(".","٫");
+ const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]),fmt=(v,d)=>AR(v.toFixed(d)).replace(".","٫");
  // ---- الملصقات ----
  const lbF=addLabel("بؤرة الزلزال",XE,FY-.32,FZ),lbE=addLabel("المركز السطحي",XE,yF(XE)+.42,D/2-.35),lbW=addLabel("موجات تسونامي",0,0,0),lbS=addLabel("الشاطئ",XS+.9,.75,D/2);
  lbW.element.style.background="#0a84c9";lbW.visible=false;lbE.visible=false;
@@ -1054,7 +1054,7 @@ function tsunami(o={}){const g=new THREE.Group();put(g,o.parent);
    // ارتفاع الماء على اليابسة
    S.P.forEach(p=>{if(p.arr)S.F=Math.max(S.F,XS+p.R*Math.pow(Math.min(1,p.tA/1.8),.6))});
    if(lead&&lead.arr&&lead.tA>6.5&&!S.done){S.done=1;S.on=false;spray.rate=mist.rate=0;
-    ui.result("قوة "+AN(S.mag)+": أقصى ارتفاع للموجة عند الشاطئ نحو "+fmt(S.maxH,S.maxH<1?1:0)+" م. "+(S.mag>=8?"كلما زادت قوة الزلزال تحت البحر كان التسونامي أعلى وأخطر.":"جرّب قوة أكبر وقارن.")+" اضغط «من جديد» للتكرار.")}}
+    ui.result("قوة "+AR(S.mag)+": أقصى ارتفاع للموجة عند الشاطئ نحو "+fmt(S.maxH,S.maxH<1?1:0)+" م. "+(S.mag>=8?"كلما زادت قوة الزلزال تحت البحر كان التسونامي أعلى وأخطر.":"جرّب قوة أكبر وقارن.")+" اضغط «من جديد» للتكرار.")}}
   // حساب سطح الماء
   const P=S.P;let crest=null,cAmp=0;
   for(let i=0;i<NX;i++){const x=xs[i];let e=Math.sin(x*2.1+t*1.3)*.008+Math.sin(x*3.7-t*1.9)*.005;
@@ -1094,7 +1094,7 @@ function tsunami(o={}){const g=new THREE.Group();put(g,o.parent);
   if(lead&&S.on){const x=lead.arr?Math.min(S.F,X1-.4):crest,i=clamp(Math.round((x-X0)/L*(NX-1)),0,NX-1);lbW.position.set(x,Math.max(wy[i],fl[i])+.38,D/2);
    const dm=lead.arr?0:realD(crest),kmh=lead.arr?Math.sqrt(9.81*Math.max(.5,cAmp))*3.6:Math.sqrt(9.81*dm)*3.6,Hm=S.H0*(lead.arr?Math.pow(4000/10,.25):Math.pow(4000/Math.max(10,dm),.25));S.maxH=Math.max(S.maxH,Hm);
    hD.textContent=lead.arr?"اليابسة":fmt(dm,0)+" م";hS.textContent=fmt(kmh,0)+" كم/س";hH.textContent=fmt(Hm,Hm<1?1:0)+" م"}});
- view(.6,2.4,10.6,.2,-.9,0);C.minDistance=3;C.maxDistance=22;sway();reset();
+ view(.4,2.3,10.4,.2,-1,0);C.autoRotate=false;C.minDistance=3;C.maxDistance=22;reset();
  return {group:g,start,reset,slow(on){S.slow=on?.45:1},points:{focus:[XE,FY,FZ],epicenter:[XE,yF(XE),D/2],shore:[XS,0,D/2]}}}
 // @@end tsunami
 

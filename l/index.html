@@ -202,7 +202,7 @@ body.fsxon{overflow:hidden}body.fsxon main{perspective:none!important;overflow:v
 .hsb{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.hsb button{font:inherit;font-size:.85em;font-weight:700;border:2px solid #e9e0ff;background:#fff;color:#5b34c9;border-radius:999px;padding:4px 14px;cursor:pointer}.hsn{margin-inline-start:auto;color:var(--muted);font-size:.85em}
 mark.kw{background:linear-gradient(transparent 52%,#ffe27a 52%);color:inherit;font-weight:800;padding:0 2px;border-radius:2px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.card{font:inherit;background:#fff;border:2px solid #f2d6d6;border-radius:14px;padding:8px 6px;text-align:center;cursor:pointer;font-size:.8em;font-weight:700;line-height:1.45;color:#3b2b2b;box-shadow:0 4px 0 #f0dcdc;transition:transform .15s,background .2s}
+.card{font:inherit;background:#fff;border:2px solid #f2d6d6;border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer;font-size:.9em;font-weight:700;line-height:1.45;color:#3b2b2b;box-shadow:0 4px 0 #f0dcdc;transition:transform .15s,background .2s}
 .card:hover{transform:translateY(-2px)}.card i{display:block;font-style:normal;font-size:1.8em;line-height:1.25;margin-bottom:2px}
 .card.on{border-color:#16a34a;background:#effaf2;box-shadow:0 4px 0 #bfe5c9}.card.on:after{content:" ✓";color:#16a34a;font-weight:900}
 @media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -468,7 +468,7 @@ function predict(pr,i){var w=div('<div class="pred"><small>توقّع قبل أ�
  c.addEventListener("click",open);c.addEventListener("keydown",function(e){if(e.key==="Enter")open()});return w}
 function kw(t){return esc(t).replace(/==(.+?)==/g,'<mark class="kw">$1</mark>')}
 function slide0(s,i){return div('<span class="kick">الشرح · '+AN(i+1)+'/'+AN(L.slides.length)+'</span><h2>'+esc(s.title)+'</h2><ul class="b">'+(s.bullets||[]).map(function(b){return /^• /.test(b)?'<li class="sub">'+kw(b.slice(2))+"</li>":"<li>"+kw(b)+"</li>"}).join("")+'</ul>'+(s.example?'<div class="ex"><b>مثال: </b>'+esc(s.example)+'</div>':'')+(TEACH&&s.teacher_note?'<div class="tn">💡 للمعلم: '+esc(s.teacher_note)+'</div>':''))}
-function cardsBox(C){var n=0,w=div('<div class="cards side">'+C.map(function(c,k){return '<button class="card" data-k="'+k+'"><i>'+esc(c.icon||"")+'</i>'+esc(c.text)+'</button>'}).join("")+'</div>').firstChild;
+function cardsBox(C){var n=0,w=div('<div class="cards">'+C.map(function(c,k){return '<button class="card" data-k="'+k+'"><i>'+esc(c.icon||"")+'</i>'+esc(c.text)+'</button>'}).join("")+'</div>').firstChild;
  $$(".card",w).forEach(function(b){b.addEventListener("click",function(){if(b.classList.contains("on"))return;b.classList.add("on");n++;if(n===C.length){try{celebrate()}catch(e){}}else SFX.play("pop")})});return w}
 function vidBox(v){return div('<figure class="fig vid side"><video controls playsinline preload="metadata" src="'+esc(v.src)+'"'+(v.poster?' poster="'+esc(v.poster)+'"':'')+'></video>'+(v.caption?'<figcaption>🎬 '+esc(v.caption)+'</figcaption>':'')+'</figure>').firstChild}
 function hotspots(H){var P=H.spots||[],seen={};

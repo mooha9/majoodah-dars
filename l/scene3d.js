@@ -1022,12 +1022,12 @@ function tsunami(o={}){const g=new THREE.Group();put(g,o.parent);
  // ---- المحاكاة ----
  const S={on:false,T:0,mag:8,A0:.11,H0:1,P:[],F:XS,up:0,slow:1,stage:0,maxH:0,done:false};
  const cAt=x=>1.1*Math.sqrt(Math.max(depthAt(x),.04)),C0=cAt(-4.5);
- const shoal=x=>Math.min(3.4,Math.pow(DEEP/Math.max(depthAt(x),.05),.3));
+ const shoal=x=>Math.min(3.6,Math.pow(DEEP/Math.max(depthAt(x),.05),.33));
  const realD=x=>Math.max(5,depthAt(x)/DEEP*4000);
  const sech2=u=>{const c=Math.cosh(clamp(u,-20,20));return 1/(c*c)};
  const eta=new Float32Array(NX),wy=new Float32Array(NX),th=new Float32Array(NX);
  function amp(p){if(!p.arr)return p.A0*shoal(p.s)*p.fade;const k=p.tA<1.3?1:Math.exp(-(p.tA-1.3)/1.5);return p.Ash*k}
- function start(mag){reset(true);const m=clamp(+mag||8,6,9);Object.assign(S,{on:true,T:0,mag:m,A0:[.025,.06,.11,.17][m-6],H0:.1*Math.pow(3.2,m-6),P:[],F:XS,stage:1,maxH:0,done:false,split:0,up:0});
+ function start(mag){reset(true);const m=clamp(+mag||8,6,9);Object.assign(S,{on:true,T:0,mag:m,A0:[.04,.1,.17,.26][m-6],H0:.1*Math.pow(3.2,m-6),P:[],F:XS,stage:1,maxH:0,done:false,split:0,up:0});
   shake(.04+.025*(m-6),2);snd("quake",m,2.6);mud.rate=60;lbE.visible=true;
   ui.result("١) زلزال في قاع المحيط: تكسّرت الصخور عند البؤرة فارتفع قاع البحر فجأة ودفع الماء إلى أعلى.")}
  function reset(keep){S.on=false;S.P=[];S.F=XS;S.up=0;S.T=0;S.stage=0;spray.rate=0;mist.rate=0;mud.rate=0;spray.clear();mist.clear();mud.clear();snd("stop");
@@ -1047,7 +1047,7 @@ function tsunami(o={}){const g=new THREE.Group();put(g,o.parent);
     say(2,"٢) انطلقت موجات التسونامي في جميع الاتجاهات بسرعة تقارب ٧٠٠ كم في الساعة. لاحظ القارب الأحمر: الموجة في المياه العميقة منخفضة لا يكاد يشعر بها.")}
    S.P.forEach(p=>{if(p.arr){p.tA+=dt;return}const c=cAt(p.s);p.s+=p.dir*c*dt*.95;p.w=Math.max(.16,.75*c/C0);
     if(p.dir<0&&p.s<X0-.5)p.fade=Math.max(0,p.fade-dt);
-    if(p.dir>0&&p.s>=XS-.05){p.arr=1;p.tA=0;p.s=XS-.05;p.Ash=p.A0*shoal(XS-.3);p.R=Math.min(X1-XS-.15,p.Ash*7.5);if(!p.late){snd("crash",S.mag);shake(.03+.03*(S.mag-6),1.5)}}});
+    if(p.dir>0&&p.s>=XS-.05){p.arr=1;p.tA=0;p.s=XS-.05;p.Ash=p.A0*shoal(XS-.3);p.R=Math.min(X1-XS-.15,p.Ash*5.2);if(!p.late){snd("crash",S.mag);shake(.03+.03*(S.mag-6),1.5)}}});
    const lead=S.P[0];
    if(lead&&!lead.arr&&depthAt(lead.s)<.7)say(3,"٣) اقتربت الموجة من الشاطئ: المياه ضحلة فتبطؤ الموجة ويزداد ارتفاعها فجأة. لاحظ انحسار البحر عن الشاطئ قبل وصولها: إنه علامة تحذير!");
    if(lead&&lead.arr&&lead.tA>.2)say(4,S.mag>=8?"٤) اصطدمت الأمواج العملاقة بالشاطئ وغمرت اليابسة ودمّرت البيوت القريبة!":S.mag===7?"٤) وصلت الموجة إلى الشاطئ وغمرت الأرض القريبة منه.":"٤) وصلت موجة صغيرة إلى الشاطئ، ولم تُحدث ضرراً يُذكر.");
@@ -1059,7 +1059,7 @@ function tsunami(o={}){const g=new THREE.Group();put(g,o.parent);
   const P=S.P;let crest=null,cAmp=0;
   for(let i=0;i<NX;i++){const x=xs[i];let e=Math.sin(x*2.1+t*1.3)*.008+Math.sin(x*3.7-t*1.9)*.005;
    if(S.on&&S.T<.9){const k=S.T/.9;e+=2*S.A0*ease(k)*Math.exp(-Math.pow((x-XE)/.6,2))}
-   for(const p of P){const A=amp(p);if(A<1e-4)continue;let u=(x-p.s)/p.w;const steep=p.dir>0?clamp((.7-depthAt(p.s))/.6,0,1):0;if(u*p.dir>0)u/=lerp(1,.42,steep);
+   for(const p of P){const A=amp(p);if(A<1e-4)continue;let u=(x-p.s)/p.w;const steep=p.dir>0?clamp((.7-depthAt(p.s))/.6,0,1):0;if(u*p.dir>0)u/=lerp(1,.32,steep);else u/=lerp(1,1.35,steep);
     if(p.arr&&x>p.s)continue;e+=A*sech2(u);if(!p.arr){e-=.32*A*sech2((x-p.s-p.dir*1.7*p.w)/(1.1*p.w))}}
    eta[i]=e;
    // اليابسة: ماء الفيضان
@@ -1070,7 +1070,7 @@ function tsunami(o={}){const g=new THREE.Group();put(g,o.parent);
   const lead=P[0];if(lead&&lead.dir>0){crest=lead.s;cAmp=amp(lead)}
   for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=(j*NX+i)*3,z=WP[k+2];WP[k+1]=wy[i]+(wy[i]>fl[i]?Math.sin(z*3+xs[i]+t*2)*.006:0);
    const d=Math.max(0,-fl[i]),sl=i>0?Math.abs(wy[i]-wy[i-1])*NX/L:0;cA.copy(cDeepW).lerp(cShW,1-clamp(d/1.6,0,1));if(fl[i]>0)cA.copy(cMud);
-   const foam=clamp((sl-.35)*1.4,0,1)*clamp((eta[i]-.05)*6,0,1)+(th[i]>.01?clamp(th[i]*4,0,.5)*(.6+.4*Math.sin(xs[i]*13+z*7+t*6)):0);cA.lerp(cFoam,clamp(foam,0,.95));WC[k]=cA.r;WC[k+1]=cA.g;WC[k+2]=cA.b}
+   const foam=clamp((sl-.25)*1.6,0,1)*clamp((eta[i]-.04)*7,0,1)+(th[i]>.01?clamp(th[i]*4,0,.5)*(.6+.4*Math.sin(xs[i]*13+z*7+t*6)):0);cA.lerp(cFoam,clamp(foam,0,.95));WC[k]=cA.r;WC[k+1]=cA.g;WC[k+2]=cA.b}
   wg.attributes.position.needsUpdate=true;wg.attributes.color.needsUpdate=true;wg.computeVertexNormals();
   for(let i=0;i<NX;i++){const top=Math.max(wy[i],fl[i]);FP[i*6+1]=top;FP[i*6+4]=fl[i];const d=Math.max(0,-fl[i]);cA.copy(cShW).lerp(cDeepW,clamp(d/1.4,0,1)*.4);cB.copy(cDeepW).multiplyScalar(lerp(1,.45,clamp(d/2.2,0,1)));if(fl[i]>0){cA.copy(cMud);cB.copy(cMud)}
    FC[i*6]=cA.r;FC[i*6+1]=cA.g;FC[i*6+2]=cA.b;FC[i*6+3]=cB.r;FC[i*6+4]=cB.g;FC[i*6+5]=cB.b}

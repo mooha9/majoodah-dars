@@ -955,7 +955,150 @@ function paperTest2(o={}){const g=new THREE.Group();put(g,o.parent);sky("#cfe3f5
 
 // @@end paperTest2
 
-const kit={sound:(n,a,b)=>snd(n,a,b),THREE,particles,ground,strata,tree,palm,house,tower,cloud,rain,sun,water,flow,arrow,planet,volcano,earthquake,earthLayers,anatomy,realLungs,realDigestive,realBody,realExcretion,sponge,oneOpening,paperTest2,openClosed2,bloodCycle,fatArrow,glb,bodyShell,digestive,lungs,heart,circulation,alveoli,worm,openClosed,thermo,paperTest,bodySystems,vtube,blob,movers,view,shake,focus,sky,mat,glowMat,canvasTex,strataTex,noise,fbm,label:(t,p)=>addLabel(t,p),shadowy,controls:C,lights:{hemi,sun:sunL}};
+// @@tsunami
+// kit.tsunami({}) → {start(mag), reset(), slow(on)} — مقطع واقعي: زلزال في قاع المحيط ← موجة تسونامي تسرع في العمق، تبطؤ ويرتفع موجها في المياه الضحلة، تنحسر المياه ثم تغمر الشاطئ
+function tsunami(o={}){const g=new THREE.Group();put(g,o.parent);
+ const X0=-6,X1=6,L=X1-X0,D=3.2,BOT=-3.2,TOPY=.4,NX=241,NZ=13,XE=-3.4,DEEP=2.2;
+ const sst=(a,b,x)=>{const k=clamp((x-a)/(b-a),0,1);return k*k*(3-2*k)};
+ const yF=x=>{let y=-DEEP+(fbm(x*.9+3,1.7)-.5)*.12;y=lerp(y,-.55,sst(-1.6,.6,x));y=lerp(y,-.05,sst(.6,2.6,x));y=lerp(y,.32,sst(2.55,3.8,x));return y+(x>3.8?(fbm(x*1.5,4.2)-.5)*.06:0)};
+ let XS=2.6;for(let x=1;x<4;x+=.005)if(yF(x)>=0){XS=x;break}
+ const xs=[],fl=[];for(let i=0;i<NX;i++){const x=X0+L*i/(NX-1);xs.push(x);fl.push(yF(x))}
+ const depthAt=x=>Math.max(0,-yF(x));
+ // ---- كتلة الأرض مع مقطع أمامي بطبقات صخرية ----
+ const tex=canvasTex(1024,320,(gx,W,H)=>{const img=gx.createImageData(W,H),d=img.data;
+  const B=[[.1,[201,180,138]],[.5,[176,138,90]],[1.0,[154,116,76]],[1.7,[125,100,80]],[9,[94,76,66]]];
+  for(let py=0;py<H;py++)for(let px=0;px<W;px++){const x=px/W*L+X0,y=(1-py/H)*(TOPY-BOT)+BOT,dd=yF(x)-y+(fbm(x*2.2,y*3)-.5)*.22;let c=B[B.length-1][1];
+   if(x>XS+.2&&dd<.07)c=[104,140,62];else for(const b of B)if(dd<b[0]){c=b[1];break}
+   const n=.86+fbm(x*9,y*9)*.28,i=(py*W+px)*4;d[i]=c[0]*n;d[i+1]=c[1]*n;d[i+2]=c[2]*n;d[i+3]=255}gx.putImageData(img,0,0)});
+ tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1/L,1/(TOPY-BOT));tex.offset.set(-X0/L,-BOT/(TOPY-BOT));
+ const sh=new THREE.Shape();sh.moveTo(X0,BOT);sh.lineTo(X1,BOT);for(let i=NX-1;i>=0;i-=2)sh.lineTo(xs[i],fl[i]);sh.lineTo(X0,BOT);
+ const eg=new THREE.ExtrudeGeometry(sh,{depth:D,bevelEnabled:false,steps:1});eg.translate(0,0,-D/2);
+ const block=new THREE.Mesh(eg,[mat("#ffffff",{map:tex,roughness:.95}),mat("#7a6450",{roughness:1})]);block.receiveShadow=true;g.add(block);
+ // سطح القاع والشاطئ واليابسة (يرتفع جزء منه عند الصدع)
+ const sg=new THREE.PlaneGeometry(L,D,NX-1,NZ-1);sg.rotateX(-Math.PI/2);const sp=sg.attributes.position,scl=[],tc=new THREE.Color();
+ const cDeep=col("#6f6450"),cShelf=col("#b9a57a"),cSand=col("#ecd9a6"),cGrass=col("#7fb356");
+ for(let i=0;i<sp.count;i++){const x=sp.getX(i),z=sp.getZ(i);sp.setY(i,yF(x)+.004);tc.copy(cDeep).lerp(cShelf,sst(-1.6,1.6,x)).lerp(cSand,sst(1.9,2.7,x)).lerp(cGrass,sst(3.3,3.9,x));const n=.9+fbm(x*4,z*4)*.2;scl.push(tc.r*n,tc.g*n,tc.b*n)}
+ sg.setAttribute("color",new THREE.Float32BufferAttribute(scl,3));sg.computeVertexNormals();const sbase=sp.array.slice();
+ const sea=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}));sea.receiveShadow=true;g.add(sea);
+ {const fl0=new THREE.Mesh(new THREE.CircleGeometry(13,64),mat("#cfe9b4",{roughness:1}));fl0.rotation.x=-Math.PI/2;fl0.position.y=BOT-.02;fl0.receiveShadow=true;g.add(fl0)}
+ // الصدع والبؤرة والمركز السطحي
+ const FY=-2.95,FZ=D/2+.02;
+ const crack=new THREE.Mesh(new THREE.BoxGeometry(.035,Math.abs(yF(XE)-FY)+.05,.02),mat("#1d1410"));crack.position.set(XE+.18,(yF(XE)+FY)/2,FZ);crack.rotation.z=-.22;g.add(crack);
+ const foc=new THREE.Mesh(new THREE.SphereGeometry(.12,24,16),glowMat("#ff3b1f",3));foc.position.set(XE,FY,FZ);g.add(foc);
+ const epi=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.03,24),glowMat("#ff3b1f",1.6));epi.position.set(XE,yF(XE)+.03,D/2-.35);g.add(epi);
+ const rings=[];const ring=()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.9,1,64),new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));m.position.set(XE,FY,FZ+.01);m.scale.setScalar(.1);g.add(m);rings.push({m,k:0})};
+ // ---- الماء: سطح + مقطع أمامي + طرف المحيط ----
+ const wg=new THREE.BufferGeometry(),WP=new Float32Array(NX*NZ*3),WC=new Float32Array(NX*NZ*3),idx=[];
+ for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=(j*NX+i)*3;WP[k]=xs[i];WP[k+2]=-D/2+D*j/(NZ-1)}
+ for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){const a=j*NX+i,b=a+1,c=a+NX,e=c+1;idx.push(a,c,b,b,c,e)}
+ wg.setAttribute("position",new THREE.BufferAttribute(WP,3));wg.setAttribute("color",new THREE.BufferAttribute(WC,3));wg.setIndex(idx);
+ const wm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.08,metalness:.15,transparent:true,opacity:.9});const wsurf=new THREE.Mesh(wg,wm);wsurf.renderOrder=2;g.add(wsurf);
+ const fg=new THREE.BufferGeometry(),FP=new Float32Array(NX*2*3),FC=new Float32Array(NX*2*3),fi=[];
+ for(let i=0;i<NX;i++){FP[i*6]=xs[i];FP[i*6+2]=D/2+.003;FP[i*6+3]=xs[i];FP[i*6+5]=D/2+.003}
+ for(let i=0;i<NX-1;i++){const a=i*2,b=a+1,c=a+2,e=a+3;fi.push(a,b,c,c,b,e)}
+ fg.setAttribute("position",new THREE.BufferAttribute(FP,3));fg.setAttribute("color",new THREE.BufferAttribute(FC,3));fg.setIndex(fi);
+ const front=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));front.renderOrder=1;g.add(front);
+ const eg2=new THREE.PlaneGeometry(D,1);eg2.rotateY(Math.PI/2);const endW=new THREE.Mesh(eg2,new THREE.MeshBasicMaterial({color:0x1c6aa8,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide}));g.add(endW);
+ // ---- قرية الشاطئ والقوارب ----
+ const blds=[];const onLand=(x)=>yF(x);
+ [[3.95,-.95,"#f3e7cf"],[4.55,.55,"#ead8b8"],[5.2,-.55,"#f6eee0"],[4.2,.05,"#e9d5b5"],[5.6,.75,"#f1e2c6"],[5.05,-1.25,"#efdcc0"]].forEach(([x,z,c])=>{const h=house(0,0,.42,c,g);const pv=new THREE.Group();g.add(pv);pv.add(h);pv.position.set(x,onLand(x),z);blds.push({pv,x,z,x0:x,tilt:0,dir:Math.random()<.5?1:-1,hit:0})});
+ const palms=[];[[3.35,-1.3],[3.5,1.15],[3.7,-.2],[4.85,1.35],[5.75,-1.3],[3.3,.45]].forEach(([x,z])=>{const p=palm(0,0,.42,g);const pv=new THREE.Group();g.add(pv);pv.add(p);pv.position.set(x,onLand(x),z);palms.push({pv,x})});
+ const boatM=(c)=>{const b=new THREE.Group();const hull=new THREE.Mesh(new THREE.BoxGeometry(.55,.12,.22),mat(c));hull.position.y=.04;b.add(hull);const bow=new THREE.Mesh(new THREE.ConeGeometry(.11,.22,4),mat(c));bow.rotation.z=-Math.PI/2;bow.rotation.x=Math.PI/4;bow.scale.set(1,1,1);bow.position.set(.38,.04,0);b.add(bow);
+  const cab=new THREE.Mesh(new THREE.BoxGeometry(.18,.13,.15),mat("#ffffff"));cab.position.set(-.08,.16,0);b.add(cab);const mast=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,.45,6),mat("#5b4636"));mast.position.set(.08,.3,0);b.add(mast);
+  const fl2=new THREE.Mesh(new THREE.PlaneGeometry(.14,.08),mat("#2fa36b",{side:THREE.DoubleSide}));fl2.position.set(.15,.48,0);b.add(fl2);g.add(shadowy(b));return b};
+ const boat1={m:boatM("#e8553f"),x:-2.5,z:.35},boat2={m:boatM("#2f6fd6"),x:1.85,z:-.75,x0:1.85,carried:0,ground:0};
+ // ---- تأثيرات ----
+ const spray=particles({parent:g,kind:"drop",pos:[0,0,0],area:[.1,D*.9],dir:[1,1.4,0],spread:.5,speed:[1,2.4],gravity:-5,life:[.5,1],size:[.12,.04],color:["#ffffff","#cfe9ff"],opacity:[.95,0],rate:0,max:500,additive:false});
+ const mist=particles({parent:g,kind:"smoke",pos:[0,0,0],area:[.3,D*.9],dir:[.6,1,0],spread:.6,speed:[.3,.8],gravity:.1,drag:.5,life:[1,2],size:[.4,1.3],color:["#ffffff","#e6f4ff"],opacity:[.55,0],rate:0,max:250,additive:false});
+ const mud=particles({parent:g,kind:"smoke",pos:[XE,yF(XE),0],area:[.6,D*.8],dir:[0,1,0],spread:.4,speed:[.2,.6],gravity:.05,drag:.6,life:[1.5,2.5],size:[.3,1],color:["#8a7a5c","#a8987a"],opacity:[.6,0],rate:0,max:200,additive:false});
+ // ---- لوحة القراءات ----
+ const hud=document.createElement("div");hud.style.cssText="position:absolute;top:8px;right:8px;left:8px;display:flex;flex-wrap:wrap;gap:6px;direction:rtl;pointer-events:none;font-size:12.5px;font-weight:800";
+ const chip=(t,c)=>{const e=document.createElement("div");e.style.cssText="background:rgba(255,255,255,.92);border-radius:10px;padding:3px 10px;box-shadow:0 2px 8px rgba(0,0,0,.15);color:"+c;e.innerHTML=t+' <b style="color:#14324d">—</b>';hud.appendChild(e);return e.querySelector("b")};
+ const hD=chip("العمق:","#0a6d73"),hS=chip("سرعة الموجة:","#c2410c"),hH=chip("ارتفاع الموجة:","#5b34c9");document.body.appendChild(hud);
+ const fmt=(v,d)=>AN(v.toFixed(d)).replace(".","٫");
+ // ---- الملصقات ----
+ const lbF=addLabel("بؤرة الزلزال",XE,FY-.32,FZ),lbE=addLabel("المركز السطحي",XE,yF(XE)+.42,D/2-.35),lbW=addLabel("موجات تسونامي",0,0,0),lbS=addLabel("الشاطئ",XS+.9,.75,D/2);
+ lbW.element.style.background="#0a84c9";lbW.visible=false;lbE.visible=false;
+ // ---- المحاكاة ----
+ const S={on:false,T:0,mag:8,A0:.11,H0:1,P:[],F:XS,up:0,slow:1,stage:0,maxH:0,done:false};
+ const cAt=x=>1.1*Math.sqrt(Math.max(depthAt(x),.04)),C0=cAt(-4.5);
+ const shoal=x=>Math.min(3.4,Math.pow(DEEP/Math.max(depthAt(x),.05),.3));
+ const realD=x=>Math.max(5,depthAt(x)/DEEP*4000);
+ const sech2=u=>{const c=Math.cosh(clamp(u,-20,20));return 1/(c*c)};
+ const eta=new Float32Array(NX),wy=new Float32Array(NX),th=new Float32Array(NX);
+ function amp(p){if(!p.arr)return p.A0*shoal(p.s)*p.fade;const k=p.tA<1.3?1:Math.exp(-(p.tA-1.3)/1.5);return p.Ash*k}
+ function start(mag){reset(true);const m=clamp(+mag||8,6,9);Object.assign(S,{on:true,T:0,mag:m,A0:[.025,.06,.11,.17][m-6],H0:.1*Math.pow(3.2,m-6),P:[],F:XS,stage:1,maxH:0,done:false,split:0,up:0});
+  shake(.04+.025*(m-6),2);snd("quake",m,2.6);mud.rate=60;lbE.visible=true;
+  ui.result("١) زلزال في قاع المحيط: تكسّرت الصخور عند البؤرة فارتفع قاع البحر فجأة ودفع الماء إلى أعلى.")}
+ function reset(keep){S.on=false;S.P=[];S.F=XS;S.up=0;S.T=0;S.stage=0;spray.rate=0;mist.rate=0;mud.rate=0;spray.clear();mist.clear();mud.clear();snd("stop");
+  blds.forEach(b=>{b.tilt=0;b.hit=0;b.x=b.x0;b.pv.rotation.set(0,0,0);b.pv.position.set(b.x0,onLand(b.x0),b.z)});palms.forEach(p=>p.pv.rotation.set(0,0,0));
+  Object.assign(boat2,{x:boat2.x0,carried:0,ground:0});lbW.visible=false;lbE.visible=false;hD.textContent=hS.textContent=hH.textContent="—";
+  if(!keep)ui.result("اختر قوة الزلزال ثم اضغط «ابدأ الزلزال تحت البحر» وراقب الموجة حتى تصل إلى الشاطئ.")}
+ const say=(n,t)=>{if(S.stage<n){S.stage=n;ui.result(t)}};
+ const cA=new THREE.Color(),cB=new THREE.Color(),cDeepW=col("#0b4f8a"),cShW=col("#19a3c9"),cFoam=col("#f4fbff"),cMud=col("#6aa7b8");
+ onFrame((t,dt0)=>{foc.material.emissiveIntensity=(S.on&&S.T<2?3.2:1.6)+Math.sin(t*5)*.7;
+  rings.forEach(r=>{r.k+=dt0*.5;r.m.scale.setScalar(.1+r.k*3.6);r.m.material.opacity=Math.max(0,.9*(1-r.k))});for(let i=rings.length-1;i>=0;i--)if(rings[i].k>=1){g.remove(rings[i].m);rings[i].m.geometry.dispose();rings.splice(i,1)}
+  const dt=dt0*S.slow;
+  if(S.on){S.T+=dt;const T=S.T;
+   if(T<1.4&&Math.floor((T-dt)/.35)!==Math.floor(T/.35))ring();
+   S.up=lerp(S.up,T<3?1:1,Math.min(1,dt*6));if(T>1.6)mud.rate=0;
+   if(T>=.9&&!S.split){S.split=1;const w=.75;S.P.push({s:XE,dir:1,A0:S.A0,fade:1,w},{s:XE,dir:-1,A0:S.A0,fade:1,w});
+    if(S.mag>=7)S.P.push({s:XE-1.9,dir:1,A0:S.A0*.55,fade:1,w,late:1});snd("wave",S.mag,9);lbW.visible=true;
+    say(2,"٢) انطلقت موجات التسونامي في جميع الاتجاهات بسرعة تقارب ٧٠٠ كم في الساعة. لاحظ القارب الأحمر: الموجة في المياه العميقة منخفضة لا يكاد يشعر بها.")}
+   S.P.forEach(p=>{if(p.arr){p.tA+=dt;return}const c=cAt(p.s);p.s+=p.dir*c*dt*.95;p.w=Math.max(.16,.75*c/C0);
+    if(p.dir<0&&p.s<X0-.5)p.fade=Math.max(0,p.fade-dt);
+    if(p.dir>0&&p.s>=XS-.05){p.arr=1;p.tA=0;p.s=XS-.05;p.Ash=p.A0*shoal(XS-.3);p.R=Math.min(X1-XS-.15,p.Ash*7.5);if(!p.late){snd("crash",S.mag);shake(.03+.03*(S.mag-6),1.5)}}});
+   const lead=S.P[0];
+   if(lead&&!lead.arr&&depthAt(lead.s)<.7)say(3,"٣) اقتربت الموجة من الشاطئ: المياه ضحلة فتبطؤ الموجة ويزداد ارتفاعها فجأة. لاحظ انحسار البحر عن الشاطئ قبل وصولها: إنه علامة تحذير!");
+   if(lead&&lead.arr&&lead.tA>.2)say(4,S.mag>=8?"٤) اصطدمت الأمواج العملاقة بالشاطئ وغمرت اليابسة ودمّرت البيوت القريبة!":S.mag===7?"٤) وصلت الموجة إلى الشاطئ وغمرت الأرض القريبة منه.":"٤) وصلت موجة صغيرة إلى الشاطئ، ولم تُحدث ضرراً يُذكر.");
+   // ارتفاع الماء على اليابسة
+   S.P.forEach(p=>{if(p.arr)S.F=Math.max(S.F,XS+p.R*Math.pow(Math.min(1,p.tA/1.8),.6))});
+   if(lead&&lead.arr&&lead.tA>6.5&&!S.done){S.done=1;S.on=false;spray.rate=mist.rate=0;
+    ui.result("قوة "+AN(S.mag)+": أقصى ارتفاع للموجة عند الشاطئ نحو "+fmt(S.maxH,S.maxH<1?1:0)+" م. "+(S.mag>=8?"كلما زادت قوة الزلزال تحت البحر كان التسونامي أعلى وأخطر.":"جرّب قوة أكبر وقارن.")+" اضغط «من جديد» للتكرار.")}}
+  // حساب سطح الماء
+  const P=S.P;let crest=null,cAmp=0;
+  for(let i=0;i<NX;i++){const x=xs[i];let e=Math.sin(x*2.1+t*1.3)*.008+Math.sin(x*3.7-t*1.9)*.005;
+   if(S.on&&S.T<.9){const k=S.T/.9;e+=2*S.A0*ease(k)*Math.exp(-Math.pow((x-XE)/.6,2))}
+   for(const p of P){const A=amp(p);if(A<1e-4)continue;let u=(x-p.s)/p.w;const steep=p.dir>0?clamp((.7-depthAt(p.s))/.6,0,1):0;if(u*p.dir>0)u/=lerp(1,.42,steep);
+    if(p.arr&&x>p.s)continue;e+=A*sech2(u);if(!p.arr){e-=.32*A*sech2((x-p.s-p.dir*1.7*p.w)/(1.1*p.w))}}
+   eta[i]=e;
+   // اليابسة: ماء الفيضان
+   let h=0;if(x>=XS-.05&&x<=S.F){for(const p of P)if(p.arr){const r=clamp((x-XS)/Math.max(.05,p.R),0,1);h=Math.max(h,amp(p)*Math.pow(1-r,.55)*(1-sst(S.F-.15,S.F,x)*.9))}}
+   th[i]=h;const d=-fl[i];
+   if(d>0){wy[i]=d+e>.004?e:fl[i]-.03}else wy[i]=h>.006?fl[i]+h:fl[i]-.03}
+  // موضع قمة الموجة الرئيسية
+  const lead=P[0];if(lead&&lead.dir>0){crest=lead.s;cAmp=amp(lead)}
+  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=(j*NX+i)*3,z=WP[k+2];WP[k+1]=wy[i]+(wy[i]>fl[i]?Math.sin(z*3+xs[i]+t*2)*.006:0);
+   const d=Math.max(0,-fl[i]),sl=i>0?Math.abs(wy[i]-wy[i-1])*NX/L:0;cA.copy(cDeepW).lerp(cShW,1-clamp(d/1.6,0,1));if(fl[i]>0)cA.copy(cMud);
+   const foam=clamp((sl-.35)*1.4,0,1)*clamp((eta[i]-.05)*6,0,1)+(th[i]>.01?clamp(th[i]*4,0,.5)*(.6+.4*Math.sin(xs[i]*13+z*7+t*6)):0);cA.lerp(cFoam,clamp(foam,0,.95));WC[k]=cA.r;WC[k+1]=cA.g;WC[k+2]=cA.b}
+  wg.attributes.position.needsUpdate=true;wg.attributes.color.needsUpdate=true;wg.computeVertexNormals();
+  for(let i=0;i<NX;i++){const top=Math.max(wy[i],fl[i]);FP[i*6+1]=top;FP[i*6+4]=fl[i];const d=Math.max(0,-fl[i]);cA.copy(cShW).lerp(cDeepW,clamp(d/1.4,0,1)*.4);cB.copy(cDeepW).multiplyScalar(lerp(1,.45,clamp(d/2.2,0,1)));if(fl[i]>0){cA.copy(cMud);cB.copy(cMud)}
+   FC[i*6]=cA.r;FC[i*6+1]=cA.g;FC[i*6+2]=cA.b;FC[i*6+3]=cB.r;FC[i*6+4]=cB.g;FC[i*6+5]=cB.b}
+  fg.attributes.position.needsUpdate=true;fg.attributes.color.needsUpdate=true;
+  {const yt=wy[0],yb=fl[0];endW.position.set(X0-.002,(yt+yb)/2,0);endW.scale.y=Math.max(.01,yt-yb)}
+  // ارتفاع القاع عند الصدع
+  const upA=S.on||S.done?Math.min(1,S.up)*(.05+.02*(S.mag-6)):0;
+  for(let i=0;i<sp.count;i++){const x=sbase[i*3];if(x>XE-1.4&&x<XE+.25){sp.setY(i,sbase[i*3+1]+upA*sst(XE-1.4,XE-.9,x)*(1-sst(XE,XE+.25,x)))}}sp.needsUpdate=true;
+  // القوارب
+  const at=x=>{const i=clamp(Math.round((x-X0)/L*(NX-1)),1,NX-2);return [i,wy[i],(wy[i+1]-wy[i-1])/(2*L/(NX-1))]};
+  {const [i,y,s]=at(boat1.x);boat1.m.position.set(boat1.x,Math.max(y,fl[i])+.005,boat1.z);boat1.m.rotation.z=Math.atan(s)*.9+Math.sin(t*1.7)*.03;boat1.m.rotation.x=Math.sin(t*1.3)*.04}
+  if(lead&&S.on&&!boat2.ground){const A=cAmp;if(A>.13&&crest>boat2.x-.15&&!lead.arr)boat2.carried=1;if(boat2.carried){boat2.x=lead.arr?Math.min(Math.max(boat2.x,S.F-.35),XS+lead.R*.8):Math.max(boat2.x,crest-.05)}}
+  {const [i,y,s]=at(boat2.x);const wet=wy[i]>fl[i]+.01;if(boat2.carried&&!wet&&boat2.x>XS)boat2.ground=1;boat2.m.position.set(boat2.x,(wet?wy[i]:fl[i])+.005,boat2.z);boat2.m.rotation.z=boat2.ground?.35:Math.atan(s)*.9;boat2.m.rotation.x=boat2.ground?.25:Math.sin(t*1.5)*.05}
+  // البيوت والنخيل
+  const thAt=x=>th[clamp(Math.round((x-X0)/L*(NX-1)),0,NX-1)];
+  blds.forEach(b=>{const h=thAt(b.x);if(h>.09)b.hit=1;if(b.hit){b.tilt=Math.min(1.2,b.tilt+dt0*S.slow*(.4+b.tilt*1.6));b.x=Math.min(X1-.3,b.x+dt0*S.slow*.12*(h>.02?1:0))}b.pv.position.set(b.x,onLand(b.x)-b.tilt*.05,b.z);b.pv.rotation.z=-b.tilt*.9;b.pv.rotation.x=b.dir*b.tilt*.25});
+  palms.forEach(p=>{const h=thAt(p.x);p.pv.rotation.z=lerp(p.pv.rotation.z,-Math.min(.7,h*2.2),Math.min(1,dt0*3))});
+  // رذاذ عند تكسّر الموجة
+  if(lead&&S.on){const dd=depthAt(Math.min(crest,XS)),A=cAmp;const brk=(lead.arr?lead.tA<1.6:dd<.35)&&A>.05;spray.rate=brk?A*900:0;mist.rate=brk?A*160:0;const px=lead.arr?S.F:crest;{const ii=clamp(Math.round((Math.min(px,X1)-X0)/L*(NX-1)),0,NX-1);spray.pos.set(px,Math.max(wy[ii],fl[ii])+.03,0)}mist.pos.copy(spray.pos)}
+  // الملصق والقراءات
+  if(lead&&S.on){const x=lead.arr?Math.min(S.F,X1-.4):crest,i=clamp(Math.round((x-X0)/L*(NX-1)),0,NX-1);lbW.position.set(x,Math.max(wy[i],fl[i])+.38,D/2);
+   const dm=lead.arr?0:realD(crest),kmh=lead.arr?Math.sqrt(9.81*Math.max(.5,cAmp))*3.6:Math.sqrt(9.81*dm)*3.6,Hm=S.H0*(lead.arr?Math.pow(4000/10,.25):Math.pow(4000/Math.max(10,dm),.25));S.maxH=Math.max(S.maxH,Hm);
+   hD.textContent=lead.arr?"اليابسة":fmt(dm,0)+" م";hS.textContent=fmt(kmh,0)+" كم/س";hH.textContent=fmt(Hm,Hm<1?1:0)+" م"}});
+ view(.6,2.4,10.6,.2,-.9,0);C.minDistance=3;C.maxDistance=22;sway();reset();
+ return {group:g,start,reset,slow(on){S.slow=on?.45:1},points:{focus:[XE,FY,FZ],epicenter:[XE,yF(XE),D/2],shore:[XS,0,D/2]}}}
+// @@end tsunami
+
+const kit={sound:(n,a,b)=>snd(n,a,b),THREE,particles,ground,strata,tree,palm,house,tower,cloud,rain,sun,water,flow,arrow,planet,volcano,earthquake,tsunami,earthLayers,anatomy,realLungs,realDigestive,realBody,realExcretion,sponge,oneOpening,paperTest2,openClosed2,bloodCycle,fatArrow,glb,bodyShell,digestive,lungs,heart,circulation,alveoli,worm,openClosed,thermo,paperTest,bodySystems,vtube,blob,movers,view,shake,focus,sky,mat,glowMat,canvasTex,strataTex,noise,fbm,label:(t,p)=>addLabel(t,p),shadowy,controls:C,lights:{hemi,sun:sunL}};
 
 function rs(){const w=innerWidth,h=innerHeight;R.setSize(w,h);comp.setSize(w,h);LR.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();PU.value=h*PR/(2*Math.tan(camera.fov*D2R/2))}
 addEventListener("resize",rs);rs();

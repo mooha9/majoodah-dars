@@ -481,7 +481,7 @@ function hotspots(H){var P=H.spots||[],seen={};
  $(".hsall",w).addEventListener("click",function(){ms.forEach(function(b){open(b,true)});info.innerHTML="كُشفت كل الأسماء. اضغط على أي اسم لتقرأ عنه.";$$(".hsm",w).forEach(function(x){x.classList.remove("cur")})});
  $(".hsagain",w).addEventListener("click",function(){seen={};ms.forEach(function(b){b.classList.remove("open","cur");$("span",b).textContent=AN(+b.dataset.k+1)});cnt.textContent=AN(0)+' / '+AN(P.length);info.textContent="👆 ابدأ بالرقم "+AN(1)});
  return w}
-function figsFor(i){var n=(L.slides||[]).length;return (L.figures||[]).filter(function(f){return f&&f.src&&Math.max(0,Math.min(n-1,f.slide_index|0))===i})}
+function figsFor(i){var n=(L.slides||[]).length;return (L.figures||[]).filter(function(f){return f&&f.src&&(i>=900?(f.slide_index|0)===i:(f.slide_index|0)<900&&Math.max(0,Math.min(n-1,f.slide_index|0))===i)})}
 function figBox(f){var u=/^(https?:|\.\.?\/)/.test(f.src)?f.src:API.replace(/\/api\/dars$/,"")+"/api/dars/"+f.src;var w=div('<figure class="fig"><img alt="'+esc(f.caption)+'" loading="lazy" src="'+esc(u)+'"><figcaption>🔍 '+esc(f.caption)+'</figcaption></figure>').firstChild;
  w.addEventListener("click",function(){var o=document.createElement("div");o.className="lbx";o.innerHTML='<img src="'+esc(u)+'" alt=""><p>'+esc(f.caption)+'</p>';o.addEventListener("click",function(){o.remove()});document.body.appendChild(o);SFX.play("pop")});return w}
 function scenesFor(i){var n=(L.slides||[]).length;return (L.scenes||[]).filter(function(x){var k=Math.max(0,Math.min(n-1,x.slide_index|0));return k===i&&x.code})}

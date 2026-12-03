@@ -1098,7 +1098,7 @@ function tsunami(o={}){const g=new THREE.Group();put(g,o.parent);
  {const dir=V(.2,3.6,11.9).normalize();let la=0,B=null,hw=6.7,tx=0,ty=0;onFrame((t,dt)=>{if(SW.user||FOC.k<1)return;const a=camera.aspect,tf=Math.tan(camera.fov*D2R/2);if(!B)B=C.target.clone();
  if(a>=1){if(a===la)return;la=a;C.target.copy(B);const dist=Math.max(10.6,6.7/(tf*a));camera.position.copy(C.target).add(dir.clone().multiplyScalar(dist));return}
  la=0;const run=S.on&&S.cx!=null,wHW=run?3.6:6.7,k=Math.min(1,(dt||.016)*2.2);hw+=(wHW-hw)*k;const dist=Math.max(7,hw/(tf*a));
- const wx=run?clamp(S.cx+.6,X0+hw*.95,X1-hw*.95):B.x;tx+=(wx-tx)*k;const vh=2*dist*tf;const wy=B.y-vh*.16;ty+=(wy-ty)*k;
+ const wx=run?clamp(S.cx+.6,X0+hw*.95,X1-hw*.95):B.x;tx+=(wx-tx)*k;const vh=2*dist*tf;const wy=B.y-vh*(run?.05:.16);ty+=(wy-ty)*k;
  C.target.set(tx,ty,B.z);camera.position.copy(C.target).add(dir.clone().multiplyScalar(dist));camera.lookAt(C.target)})}
  return {group:g,start,reset,slow(on){S.slow=on?.45:1},points:{focus:[XE,FY,FZ],epicenter:[XE,yF(XE),D/2],shore:[XS,0,D/2]}}}
 // @@end tsunami

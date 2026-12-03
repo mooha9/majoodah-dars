@@ -205,7 +205,7 @@ mark.kw{background:linear-gradient(transparent 52%,#ffe27a 52%);color:inherit;fo
 .card{font:inherit;background:#fff;border:2px solid #f2d6d6;border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer;font-size:.9em;font-weight:700;line-height:1.45;color:#3b2b2b;box-shadow:0 4px 0 #f0dcdc;transition:transform .15s,background .2s}
 .card:hover{transform:translateY(-2px)}.card i{display:block;font-style:normal;font-size:1.8em;line-height:1.25;margin-bottom:2px}
 .card.on{border-color:#16a34a;background:#effaf2;box-shadow:0 4px 0 #bfe5c9}.card.on:after{content:" ✓";color:#16a34a;font-weight:900}
-@media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards .card:last-child:nth-child(odd){grid-column:1/-1}}
 .pr .fig.vid{max-width:300px;margin:12px auto 0}.pr .fig.vid video{max-height:23vh}
 /* الكتاب على شاشة واحدة بلا تمرير */
 .figrow{display:flex;gap:10px;align-items:flex-start;margin-top:12px}

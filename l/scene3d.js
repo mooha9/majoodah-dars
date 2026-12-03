@@ -1067,7 +1067,7 @@ function tsunami(o={}){const g=new THREE.Group();put(g,o.parent);
    th[i]=h;const d=-fl[i];
    if(d>0){wy[i]=d+e>.004?e:fl[i]-.03}else wy[i]=h>.006?fl[i]+h:fl[i]-.03}
   // موضع قمة الموجة الرئيسية
-  const lead=P[0];if(lead&&lead.dir>0){crest=lead.s;cAmp=amp(lead)}
+  const lead=P[0];if(lead&&lead.dir>0){crest=lead.s;cAmp=amp(lead)}S.cx=lead&&S.on?(lead.arr?Math.min(S.F,X1):(crest!=null?crest:null)):null;
   for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=(j*NX+i)*3,z=WP[k+2];WP[k+1]=wy[i]+(wy[i]>fl[i]?Math.sin(z*3+xs[i]+t*2)*.006:0);
    const d=Math.max(0,-fl[i]),sl=i>0?Math.abs(wy[i]-wy[i-1])*NX/L:0;cA.copy(cDeepW).lerp(cShW,1-clamp(d/1.6,0,1));if(fl[i]>0)cA.copy(cMud);
    const foam=clamp((sl-.25)*1.6,0,1)*clamp((eta[i]-.04)*7,0,1)+(th[i]>.01?clamp(th[i]*4,0,.5)*(.6+.4*Math.sin(xs[i]*13+z*7+t*6)):0);cA.lerp(cFoam,clamp(foam,0,.95));WC[k]=cA.r;WC[k+1]=cA.g;WC[k+2]=cA.b}
@@ -1095,7 +1095,11 @@ function tsunami(o={}){const g=new THREE.Group();put(g,o.parent);
    const dm=lead.arr?0:realD(crest),kmh=lead.arr?Math.sqrt(9.81*Math.max(.5,cAmp))*3.6:Math.sqrt(9.81*dm)*3.6,Hm=S.H0*(lead.arr?Math.pow(4000/10,.25):Math.pow(4000/Math.max(10,dm),.25));S.maxH=Math.max(S.maxH,Hm);
    hD.textContent=lead.arr?"اليابسة":fmt(dm,0)+" م";hS.textContent=fmt(kmh,0)+" كم/س";hH.textContent=fmt(Hm,Hm<1?1:0)+" م"}});
  view(.4,2.3,10.4,.2,-1.5,0);C.autoRotate=false;C.minDistance=3;C.maxDistance=30;reset();
- {const dir=V(.2,3.6,11.9).normalize();let la=0;onFrame(()=>{if(SW.user||FOC.k<1||camera.aspect===la)return;la=camera.aspect;const dist=Math.max(10.6,6.7/(Math.tan(camera.fov*D2R/2)*camera.aspect));camera.position.copy(C.target).add(dir.clone().multiplyScalar(dist))})}
+ {const dir=V(.2,3.6,11.9).normalize();let la=0,B=null,hw=6.7,tx=0,ty=0;onFrame((t,dt)=>{if(SW.user||FOC.k<1)return;const a=camera.aspect,tf=Math.tan(camera.fov*D2R/2);if(!B)B=C.target.clone();
+ if(a>=1){if(a===la)return;la=a;C.target.copy(B);const dist=Math.max(10.6,6.7/(tf*a));camera.position.copy(C.target).add(dir.clone().multiplyScalar(dist));return}
+ la=0;const run=S.on&&S.cx!=null,wHW=run?3.6:6.7,k=Math.min(1,(dt||.016)*2.2);hw+=(wHW-hw)*k;const dist=Math.max(7,hw/(tf*a));
+ const wx=run?clamp(S.cx+.6,X0+hw*.95,X1-hw*.95):B.x;tx+=(wx-tx)*k;const vh=2*dist*tf;const wy=B.y-vh*.16;ty+=(wy-ty)*k;
+ C.target.set(tx,ty,B.z);camera.position.copy(C.target).add(dir.clone().multiplyScalar(dist));camera.lookAt(C.target)})}
  return {group:g,start,reset,slow(on){S.slow=on?.45:1},points:{focus:[XE,FY,FZ],epicenter:[XE,yF(XE),D/2],shore:[XS,0,D/2]}}}
 // @@end tsunami
 
